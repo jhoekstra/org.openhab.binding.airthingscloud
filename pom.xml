@@ -12,6 +12,22 @@
 
   <artifactId>org.openhab.binding.airthingscloud</artifactId>
 
-  <name>openHAB Add-ons :: Bundles :: AirthingsCloud Binding</name>
+  <name>Airthings Cloud Binding (third-party add-on)</name>
+  <url>https://github.com/jhoekstra/org.openhab.binding.airthingscloud</url>
+
+  <organization>
+    <name>jhoekstra</name>
+    <url>https://github.com/jhoekstra</url>
+  </organization>
+
+  <scm>
+    <connection>scm:git:https://github.com/jhoekstra/org.openhab.binding.airthingscloud.git</connection>
+    <developerConnection>scm:git:git@github.com:jhoekstra/org.openhab.binding.airthingscloud.git</developerConnection>
+    <url>https://github.com/jhoekstra/org.openhab.binding.airthingscloud</url>
+  </scm>
+
+  <issueManagement>
+    <url>https://github.com/jhoekstra/org.openhab.binding.airthingscloud/issues</url>
+  </issueManagement>
 
 </project>
