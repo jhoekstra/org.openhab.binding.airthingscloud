@@ -1,6 +1,5 @@
-This content is produced and maintained by the openHAB project.
-
-* Project home: https://www.openhab.org
+This content is a third-party add-on for openHAB (https://www.openhab.org).
+It is not produced or maintained by the openHAB project.
 
 == Declared Project Licenses
 
@@ -10,4 +9,4 @@ https://www.eclipse.org/legal/epl-2.0/.
 
 == Source Code
 
-https://github.com/openhab/openhab-addons
+https://github.com/jhoekstra/org.openhab.binding.airthingscloud

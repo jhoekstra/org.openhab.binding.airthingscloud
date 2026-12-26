@@ -31,3 +31,11 @@ reactor as its parent, so it builds from within an
 - HTTP status checks, one retry on an expired token (401) and one on a dropped connection.
 - Discovery with `deviceId` as representation property (no duplicate inbox entries).
 - Unit hints for battery/humidity (%), CO2 (ppm), VOC (ppb) and PM (µg/m³).
+
+## Credits
+
+Originally written by Frieso Aeschbacher for openHAB 4.1; ported to openHAB 5.x with his permission.
+
+## License
+
+Eclipse Public License 2.0 (EPL-2.0), see [LICENSE](LICENSE), the same license as openHAB itself.
