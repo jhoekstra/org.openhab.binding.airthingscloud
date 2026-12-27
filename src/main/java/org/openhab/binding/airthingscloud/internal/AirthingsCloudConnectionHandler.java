@@ -18,8 +18,11 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -81,6 +84,8 @@ public class AirthingsCloudConnectionHandler extends BaseBridgeHandler {
     private @Nullable ScheduledFuture<?> pollingJob;
     private @Nullable ScheduledFuture<?> reinitializationJob;
     private int refreshInterval = 600;
+    /** Sensor names per device ID, as listed by the last device list request. */
+    private final Map<String, Set<String>> deviceSensors = new ConcurrentHashMap<>();
 
     public AirthingsCloudConnectionHandler(Bridge thing, OAuthFactory oAuthFactory, HttpClient httpClient) {
         super(thing);
@@ -101,6 +106,7 @@ public class AirthingsCloudConnectionHandler extends BaseBridgeHandler {
                 config.client_id, refreshInterval);
 
         accessToken = null;
+        deviceSensors.clear();
         oAuthClientService = oAuthFactory.createOAuthClientService(getThing().getUID().getAsString(), TOKEN_URL,
                 AUTH_URL, config.client_id, config.client_secret, SCOPE, false);
 
@@ -199,7 +205,7 @@ public class AirthingsCloudConnectionHandler extends BaseBridgeHandler {
     }
 
     /**
-     * Returns all devices registered with the Airthings account.
+     * Returns all devices registered with the Airthings account and caches their sensor lists.
      */
     public List<JsonObject> getDevices() throws AirthingsCloudException {
         JsonObject response = getJson("");
@@ -207,13 +213,45 @@ public class AirthingsCloudConnectionHandler extends BaseBridgeHandler {
         List<JsonObject> result = new ArrayList<>();
         if (devices instanceof JsonArray array) {
             for (JsonElement device : array) {
-                if (device.isJsonObject()) {
+                if (device instanceof JsonObject deviceObject) {
                     logger.debug("Device: {}", device);
-                    result.add(device.getAsJsonObject());
+                    result.add(deviceObject);
+                    JsonElement id = deviceObject.get("id");
+                    if (id != null && id.isJsonPrimitive()) {
+                        deviceSensors.put(id.getAsString(), parseSensors(deviceObject));
+                    }
                 }
             }
         }
         return result;
+    }
+
+    /**
+     * Returns the sensor names the API lists for a device, e.g. "temp", "co2" or "radonShortTermAvg".
+     * The device list is requested once and then cached until the bridge is reinitialized.
+     *
+     * @return the sensor names, or an empty set if the device or its sensor list is unknown
+     */
+    public synchronized Set<String> getSensors(String deviceId) throws AirthingsCloudException {
+        if (deviceSensors.isEmpty()) {
+            getDevices();
+        }
+        return deviceSensors.getOrDefault(deviceId, Set.of());
+    }
+
+    /**
+     * Returns the "sensors" array of a device object as a set of names.
+     */
+    public static Set<String> parseSensors(JsonObject device) {
+        Set<String> sensors = new LinkedHashSet<>();
+        if (device.get("sensors") instanceof JsonArray array) {
+            for (JsonElement sensor : array) {
+                if (sensor.isJsonPrimitive()) {
+                    sensors.add(sensor.getAsString());
+                }
+            }
+        }
+        return sensors;
     }
 
     /**
@@ -315,6 +353,7 @@ public class AirthingsCloudConnectionHandler extends BaseBridgeHandler {
         stopReinitialize();
         stopPolling();
         accessToken = null;
+        deviceSensors.clear();
         oAuthClientService = null;
         // Remove the client from the factory cache; a closed client left there would be
         // handed out again on the next initialize() and fail every request.

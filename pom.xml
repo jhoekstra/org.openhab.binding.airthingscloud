@@ -30,4 +30,24 @@
     <url>https://github.com/jhoekstra/org.openhab.binding.airthingscloud/issues</url>
   </issueManagement>
 
+  <properties>
+    <!-- Release date, appended to the bundle version: 5.2.5 + 20261227 = Bundle-Version 5.2.5.20261227 -->
+    <airthingscloud.release>20261227</airthingscloud.release>
+  </properties>
+
+  <build>
+    <!-- Fixed file name, so the Marketplace can link to .../releases/latest/download/org.openhab.binding.airthingscloud-5.2.jar -->
+    <finalName>org.openhab.binding.airthingscloud-5.2</finalName>
+    <plugins>
+      <plugin>
+        <groupId>biz.aQute.bnd</groupId>
+        <artifactId>bnd-maven-plugin</artifactId>
+        <configuration>
+          <bnd><![CDATA[${oh.bndDefaults}
+Bundle-Version: ${project.version}.${airthingscloud.release}]]></bnd>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
 </project>
