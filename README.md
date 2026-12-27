@@ -13,13 +13,33 @@ Pick the one matching your openHAB version:
 
 | openHAB | Release | Source |
 |---------|---------|--------|
-| 5.3 and later (Jetty 12) | `v5.3.x` | `main` branch |
+| 5.3 and later (Jetty 12) | [latest release](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/latest/download/org.openhab.binding.airthingscloud.jar) | `main` branch |
 | 5.2.x (Jetty 9) | [`v5.2.5`](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/tag/v5.2.5) | `5.2.x` branch (maintenance only) |
 | 4.1 | original version | `5.2.x` branch history (`4.1.0-SNAPSHOT` jars) |
 
 Install by copying the jar into the openHAB `addons` folder, or through the Community Marketplace.
+The Marketplace does not update add-ons by itself: to get a new release, uninstall and reinstall the add-on.
+
+### Versions
+
+Releases for openHAB 5.3 and later are named after their release date. The Git tag is `vYYYYMMDD` (e.g.
+`v20261227`) and the bundle version is `5.3.0.YYYYMMDD`, where `5.3.0` is the openHAB version it is built against.
+The jar is always called `org.openhab.binding.airthingscloud.jar`, so the link above always gets the newest
+release. SHA-256 checksums are in the release notes.
 
 ## Channels
+
+Each thing only gets the channels its device has. The Airthings API lists the sensors of every device, and the
+binding removes the other channels (and adds back missing ones) when the thing starts. The list is shown as the
+thing property `sensors`. For example:
+
+| Device | Channels |
+|---|---|
+| Wave Mini | `battery`, `temp`, `humidity`, `voc` |
+| Wave Plus | `battery`, `temp`, `humidity`, `pressure`, `co2`, `voc`, `radonShortTermAvg` |
+| View Plus | as Wave Plus, plus `pm1` and `pm25` |
+
+`battery` is always kept: the API reports a battery level but does not list it as a sensor.
 
 | Channel | Type | Unit |
 |---|---|---|
@@ -29,7 +49,7 @@ Install by copying the jar into the openHAB `addons` folder, or through the Comm
 | `co2` | Number:Dimensionless | ppm |
 | `voc` | Number:Dimensionless | ppb |
 | `radonShortTermAvg` | Number:RadiationSpecificActivity | Bq/m³ |
-| `radonLongTermAvg` | Number:RadiationSpecificActivity | Bq/m³ |
+| `radonLongTermAvg` | Number:RadiationSpecificActivity | Bq/m³ (only if the API lists it) |
 | `pm1` | Number:Density | µg/m³ |
 | `pm25` | Number:Density | µg/m³ |
 | `battery` | Number:Dimensionless | % |
@@ -49,7 +69,17 @@ https://github.com/jhoekstra/openhab-addons:
 ./mvnw -B spotless:apply clean install -pl :org.openhab.binding.airthingscloud
 ```
 
+For a release, set the `airthingscloud.release` property in `pom.xml` to the release date first. The Maven
+`<version>` must stay equal to the parent's, or the openHAB code checks fail.
+
 ## Changelog
+
+### 20261227 (bundle version 5.3.0.20261227)
+- Channels follow the sensors each device has: no more empty CO2, pressure, radon or PM channels on a Wave Mini,
+  or PM channels on a Wave Plus. `radonLongTermAvg` is removed on devices that don't list it, which is currently
+  all of them. Items linked to removed channels are no longer updated and can be deleted.
+- Sensor list shown as the thing property `sensors`
+- Date-based versions and a fixed jar name, so the Marketplace always installs the latest release
 
 ### 5.3.0
 - Ported to openHAB 5.3 (Jetty 12 HTTP client API)

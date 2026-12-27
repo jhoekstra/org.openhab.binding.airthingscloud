@@ -63,9 +63,14 @@ public class AirthingsCloudDiscoveryService
                 String label = "Airthings " + (type != null ? type + " " : "") + (name != null ? name : id);
                 logger.debug("Scan found device {} ({})", id, label);
                 ThingUID thingUID = new ThingUID(AIRTHINGSAPI_THING_TYPE, bridgeUID, id);
-                thingDiscovered(
-                        DiscoveryResultBuilder.create(thingUID).withLabel(label).withProperty(PROPERTY_DEVICE_ID, id)
-                                .withRepresentationProperty(PROPERTY_DEVICE_ID).withBridge(bridgeUID).build());
+                Set<String> sensors = AirthingsCloudConnectionHandler.parseSensors(device);
+                DiscoveryResultBuilder result = DiscoveryResultBuilder.create(thingUID).withLabel(label)
+                        .withProperty(PROPERTY_DEVICE_ID, id).withRepresentationProperty(PROPERTY_DEVICE_ID)
+                        .withBridge(bridgeUID);
+                if (!sensors.isEmpty()) {
+                    result.withProperty(PROPERTY_SENSORS, String.join(",", sensors));
+                }
+                thingDiscovered(result.build());
             }
         } catch (AirthingsCloudException e) {
             logger.debug("Device scan failed: {}", e.getMessage());

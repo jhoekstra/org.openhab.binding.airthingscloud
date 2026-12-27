@@ -21,6 +21,12 @@ import static org.openhab.core.library.unit.Units.PARTS_PER_BILLION;
 import static org.openhab.core.library.unit.Units.PARTS_PER_MILLION;
 import static org.openhab.core.library.unit.Units.PERCENT;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import javax.measure.Unit;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
@@ -34,6 +40,9 @@ import org.openhab.core.thing.ThingStatus;
 import org.openhab.core.thing.ThingStatusDetail;
 import org.openhab.core.thing.ThingStatusInfo;
 import org.openhab.core.thing.binding.BaseThingHandler;
+import org.openhab.core.thing.binding.ThingHandlerCallback;
+import org.openhab.core.thing.binding.builder.ThingBuilder;
+import org.openhab.core.thing.type.ChannelTypeUID;
 import org.openhab.core.types.Command;
 import org.openhab.core.types.RefreshType;
 import org.openhab.core.types.State;
@@ -52,6 +61,12 @@ public class AirthingsCloudThingsHandler extends BaseThingHandler {
     private final Logger logger = LoggerFactory.getLogger(AirthingsCloudThingsHandler.class);
     private String deviceId = "";
     private @Nullable AirthingsLatestSamples lastSamples;
+    private boolean channelsChecked;
+
+    /** All channel IDs of the thing type, in the order of thing-types.xml. */
+    private static final List<String> ALL_CHANNEL_IDS = List.of(CHANNEL_ID_BATTERY, CHANNEL_ID_CO2, CHANNEL_ID_HUMIDITY,
+            CHANNEL_ID_PM1, CHANNEL_ID_PM25, CHANNEL_ID_PRESSURE, CHANNEL_ID_RADON_ST_AVG, CHANNEL_ID_RADON_LT_AVG,
+            CHANNEL_ID_TEMPERATURE, CHANNEL_ID_TVOC);
 
     public AirthingsCloudThingsHandler(Thing thing) {
         super(thing);
@@ -61,6 +76,7 @@ public class AirthingsCloudThingsHandler extends BaseThingHandler {
     public void initialize() {
         deviceId = getConfigAs(AirthingsDeviceConfiguration.class).deviceId;
         lastSamples = null;
+        channelsChecked = false;
         if (deviceId.isBlank()) {
             updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, "Device ID is not configured");
             return;
@@ -113,6 +129,9 @@ public class AirthingsCloudThingsHandler extends BaseThingHandler {
         if (bridge.getStatus() != ThingStatus.ONLINE) {
             return;
         }
+        if (!channelsChecked) {
+            updateChannels(bridgeHandler);
+        }
         try {
             AirthingsLatestSamples samples = bridgeHandler.getLatestSamples(deviceId);
             lastSamples = samples;
@@ -128,6 +147,62 @@ public class AirthingsCloudThingsHandler extends BaseThingHandler {
         } catch (AirthingsCloudException e) {
             logger.debug("Reading device {} failed: {}", deviceId, e.getMessage());
             updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, e.getMessage());
+        }
+    }
+
+    /*
+     * Matches the channels to the sensors the API lists for this device: channels of sensors the device
+     * does not have are removed, and missing channels of sensors it does have are added back. If the
+     * sensor list is empty, the channels are left alone. A failed request is retried on the next refresh.
+     */
+    private void updateChannels(AirthingsCloudConnectionHandler bridgeHandler) {
+        Set<String> sensors;
+        try {
+            sensors = bridgeHandler.getSensors(deviceId);
+        } catch (AirthingsCloudException e) {
+            logger.debug("Reading the sensor list of device {} failed: {}", deviceId, e.getMessage());
+            return;
+        }
+        channelsChecked = true;
+        if (sensors.isEmpty()) {
+            logger.debug("No sensor list for device {}, keeping all channels", deviceId);
+            return;
+        }
+
+        Thing thing = getThing();
+        ThingBuilder builder = editThing();
+        List<String> removed = new ArrayList<>();
+        List<String> added = new ArrayList<>();
+        for (String channelId : ALL_CHANNEL_IDS) {
+            boolean wanted = sensors.contains(channelId) || CHANNEL_IDS_ALWAYS_PRESENT.contains(channelId);
+            ChannelUID channelUID = new ChannelUID(thing.getUID(), channelId);
+            Channel existing = thing.getChannel(channelUID);
+            if (!wanted && existing != null) {
+                builder.withoutChannel(channelUID);
+                removed.add(channelId);
+            } else if (wanted && existing == null) {
+                ThingHandlerCallback callback = getCallback();
+                if (callback != null) {
+                    builder.withChannel(callback
+                            .createChannelBuilder(channelUID, new ChannelTypeUID(BINDING_ID, channelId)).build());
+                    added.add(channelId);
+                }
+            }
+        }
+        boolean changed = !removed.isEmpty() || !added.isEmpty();
+
+        String sensorList = String.join(",", sensors);
+        if (!sensorList.equals(thing.getProperties().get(PROPERTY_SENSORS))) {
+            Map<String, String> properties = new HashMap<>(thing.getProperties());
+            properties.put(PROPERTY_SENSORS, sensorList);
+            builder.withProperties(properties);
+            changed = true;
+        }
+
+        if (changed) {
+            logger.debug("Device {} lists sensors {}; removing channels {}, adding channels {}", deviceId, sensors,
+                    removed, added);
+            updateThing(builder.build());
         }
     }
 

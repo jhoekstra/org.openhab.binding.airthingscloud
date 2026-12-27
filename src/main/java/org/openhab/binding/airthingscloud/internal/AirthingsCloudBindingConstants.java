@@ -26,7 +26,7 @@ import org.openhab.core.thing.ThingTypeUID;
 @NonNullByDefault
 public class AirthingsCloudBindingConstants {
 
-    private static final String BINDING_ID = "airthingscloud";
+    public static final String BINDING_ID = "airthingscloud";
 
     // List of all Thing Type UIDs. The IDs must not change, existing things depend on them.
     public static final ThingTypeUID AIRTHINGSAPI_BRIDGE_TYPE = new ThingTypeUID(BINDING_ID,
@@ -43,6 +43,7 @@ public class AirthingsCloudBindingConstants {
 
     // Thing properties / configuration
     public static final String PROPERTY_DEVICE_ID = "deviceId";
+    public static final String PROPERTY_SENSORS = "sensors";
 
     // Channel IDs
     public static final String CHANNEL_ID_HUMIDITY = "humidity";
@@ -55,4 +56,7 @@ public class AirthingsCloudBindingConstants {
     public static final String CHANNEL_ID_BATTERY = "battery";
     public static final String CHANNEL_ID_PM1 = "pm1";
     public static final String CHANNEL_ID_PM25 = "pm25";
+
+    /** Channels kept on every device. The API reports a battery level but does not list it as a sensor. */
+    public static final Set<String> CHANNEL_IDS_ALWAYS_PRESENT = Set.of(CHANNEL_ID_BATTERY);
 }
