@@ -27,8 +27,8 @@ import java.util.concurrent.TimeoutException;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.eclipse.jetty.client.ContentResponse;
 import org.eclipse.jetty.client.HttpClient;
-import org.eclipse.jetty.client.api.ContentResponse;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
 import org.eclipse.jetty.http.HttpStatus;
@@ -289,8 +289,8 @@ public class AirthingsCloudConnectionHandler extends BaseBridgeHandler {
      */
     private ContentResponse doSendGet(String path, String token) throws AirthingsCloudException, ExecutionException {
         try {
-            return httpClient.newRequest(API_URL + path).method(HttpMethod.GET)
-                    .header(HttpHeader.AUTHORIZATION, BEARER + token).header(HttpHeader.ACCEPT, "application/json")
+            return httpClient.newRequest(API_URL + path).method(HttpMethod.GET).headers(
+                    h -> h.put(HttpHeader.AUTHORIZATION, BEARER + token).put(HttpHeader.ACCEPT, "application/json"))
                     .timeout(REQUEST_TIMEOUT_SEC, TimeUnit.SECONDS).send();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
