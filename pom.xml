@@ -36,8 +36,8 @@
   </properties>
 
   <build>
-    <!-- Fixed file name, so the Marketplace can link to .../releases/latest/download/org.openhab.binding.airthingscloud.jar -->
-    <finalName>org.openhab.binding.airthingscloud</finalName>
+    <!-- Fixed file name, so the Marketplace can link to .../releases/latest/download/org.openhab.binding.airthingscloud-5.3.jar -->
+    <finalName>org.openhab.binding.airthingscloud-5.3</finalName>
     <plugins>
       <plugin>
         <groupId>biz.aQute.bnd</groupId>

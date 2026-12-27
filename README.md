@@ -13,8 +13,8 @@ Pick the one matching your openHAB version:
 
 | openHAB | Release | Source |
 |---------|---------|--------|
-| 5.3 and later (Jetty 12) | [latest release](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/latest/download/org.openhab.binding.airthingscloud.jar) | `main` branch |
-| 5.2.x (Jetty 9) | [`v5.2.5`](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/tag/v5.2.5) | `5.2.x` branch (maintenance only) |
+| 5.3 and later (Jetty 12) | [`org.openhab.binding.airthingscloud-5.3.jar`](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/latest/download/org.openhab.binding.airthingscloud-5.3.jar) | `main` branch |
+| 5.2.x (Jetty 9) | [`org.openhab.binding.airthingscloud-5.2.jar`](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/latest/download/org.openhab.binding.airthingscloud-5.2.jar) | `5.2.x` branch |
 | 4.1 | original version | `5.2.x` branch history (`4.1.0-SNAPSHOT` jars) |
 
 Install by copying the jar into the openHAB `addons` folder, or through the Community Marketplace.
@@ -22,10 +22,11 @@ The Marketplace does not update add-ons by itself: to get a new release, uninsta
 
 ### Versions
 
-Releases for openHAB 5.3 and later are named after their release date. The Git tag is `vYYYYMMDD` (e.g.
-`v20261227`) and the bundle version is `5.3.0.YYYYMMDD`, where `5.3.0` is the openHAB version it is built against.
-The jar is always called `org.openhab.binding.airthingscloud.jar`, so the link above always gets the newest
-release. SHA-256 checksums are in the release notes.
+Releases are named after their release date, with Git tag `vYYYYMMDD` (e.g. `v20261227`). Each release has one jar
+per supported openHAB line, named `org.openhab.binding.airthingscloud-<line>.jar`, so the links above always get the
+newest release. The bundle version is `<openHAB version built against>.YYYYMMDD`, e.g. `5.3.0.20261227` and
+`5.2.5.20261227`. SHA-256 checksums are in the release notes. Releases before `v20261227` (`v5.2.5`, `v5.3.0`)
+used the old version scheme.
 
 ## Channels
 
@@ -62,24 +63,27 @@ https://github.com/jhoekstra/openhab-addons:
 
 | Branch | Based on | Produces |
 |---|---|---|
-| `airthingscloud-5.3` | tag `5.3.0` | the 5.3+ jar (this repository's `main`) |
-| `airthingscloud-5.2` | tag `5.2.5` | the 5.2 jar (this repository's `5.2.x`) |
+| `airthingscloud-5.3` | tag `5.3.0` | `org.openhab.binding.airthingscloud-5.3.jar` (this repository's `main`) |
+| `airthingscloud-5.2` | tag `5.2.5` | `org.openhab.binding.airthingscloud-5.2.jar` (this repository's `5.2.x`) |
 
 ```
 ./mvnw -B spotless:apply clean install -pl :org.openhab.binding.airthingscloud
 ```
 
-For a release, set the `airthingscloud.release` property in `pom.xml` to the release date first. The Maven
-`<version>` must stay equal to the parent's, or the openHAB code checks fail.
+For a release, set the `airthingscloud.release` property in `pom.xml` to the release date on both branches, build
+both, and attach both jars (and their sources jars) to one release. The Maven `<version>` must stay equal to the
+parent's, or the openHAB code checks fail.
 
 ## Changelog
 
-### 20261227 (bundle version 5.3.0.20261227)
+### 20261227 (bundle versions 5.3.0.20261227 and 5.2.5.20261227)
 - Channels follow the sensors each device has: no more empty CO2, pressure, radon or PM channels on a Wave Mini,
   or PM channels on a Wave Plus. `radonLongTermAvg` is removed on devices that don't list it, which is currently
   all of them. Items linked to removed channels are no longer updated and can be deleted.
 - Sensor list shown as the thing property `sensors`
-- Date-based versions and a fixed jar name, so the Marketplace always installs the latest release
+- Date-based versions and one jar per openHAB line with a fixed name, so the Marketplace always installs the latest
+  release
+- First 5.2 release since 5.2.5: includes all of the above
 
 ### 5.3.0
 - Ported to openHAB 5.3 (Jetty 12 HTTP client API)
