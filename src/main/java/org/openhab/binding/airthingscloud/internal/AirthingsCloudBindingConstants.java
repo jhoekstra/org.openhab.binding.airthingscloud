@@ -56,6 +56,7 @@ public class AirthingsCloudBindingConstants {
     public static final String CHANNEL_ID_BATTERY = "battery";
     public static final String CHANNEL_ID_PM1 = "pm1";
     public static final String CHANNEL_ID_PM25 = "pm25";
+    public static final String CHANNEL_ID_MOLD = "mold";
 
     /** Channels kept on every device. The API reports a battery level but does not list it as a sensor. */
     public static final Set<String> CHANNEL_IDS_ALWAYS_PRESENT = Set.of(CHANNEL_ID_BATTERY);

@@ -37,6 +37,7 @@
 			<channel id="battery" typeId="battery"/>
 			<channel id="co2" typeId="co2"/>
 			<channel id="humidity" typeId="humidity"/>
+			<channel id="mold" typeId="mold"/>
 			<channel id="pm1" typeId="pm1"/>
 			<channel id="pm25" typeId="pm25"/>
 			<channel id="pressure" typeId="pressure"/>
@@ -82,6 +83,12 @@
 		<label>Humidity</label>
 		<description>Humidity level</description>
 		<state readOnly="true" pattern="%.1f %%"/>
+	</channel-type>
+	<channel-type id="mold">
+		<item-type>Number</item-type>
+		<label>Mold Risk</label>
+		<description>Mold risk 0-10 from temperature and humidity: below 3 low, 3 to 5 medium, above 5 high</description>
+		<state readOnly="true" pattern="%.1f" min="0" max="10"/>
 	</channel-type>
 	<channel-type id="temp">
 		<item-type>Number:Temperature</item-type>
