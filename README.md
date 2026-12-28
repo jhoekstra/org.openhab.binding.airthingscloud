@@ -3,15 +3,15 @@
 This branch holds the openHAB **5.2** (Jetty 9) version of the binding. Documentation, channels, version scheme and
 changelog are in the README on the [`main` branch](https://github.com/jhoekstra/org.openhab.binding.airthingscloud).
 
-The 5.2 line is **frozen** at release `v20261227` and gets no further updates. After upgrading openHAB, use the
-5.3 jar from `main`.
+The 5.2 line only gets occasional backports from `main`, attached to the matching release. After upgrading
+openHAB, use the 5.3 jar from `main`.
 
 ## Download
 
 Get `org.openhab.binding.airthingscloud-5.2.jar` from
-[release v20261227](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/download/v20261227/org.openhab.binding.airthingscloud-5.2.jar)
-(SHA-256 `8d372e7cf0abe6862651c326fb657947bd0d192d8b30e2d62501003f76f09b3d`),
-or install it through the Community Marketplace.
+[release v20261228](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/download/v20261228/org.openhab.binding.airthingscloud-5.2.jar)
+(SHA-256 `0cd551a1aff0c4838d364f85fdffa30e1699ae26b07476fad6ab758db91a3078`, bundle version `5.2.5.20261228`),
+or install it through the Community Marketplace. It adds the `mold` channel for the Wave Mini.
 
 The jars in this branch are historical:
 
