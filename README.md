@@ -91,7 +91,7 @@ A test build without a release: Actions → Build → "Run workflow", optionally
 
 ## Changelog
 
-### Unreleased
+### 20261228 (bundle version 5.3.0.20261228)
 - New channel `mold` (Wave Mini): the mold risk index the Airthings API reports. Existing Wave Mini things get the
   channel automatically after updating.
 
