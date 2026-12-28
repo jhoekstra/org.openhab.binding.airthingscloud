@@ -36,7 +36,7 @@ thing property `sensors`. For example:
 
 | Device | Channels |
 |---|---|
-| Wave Mini | `battery`, `temp`, `humidity`, `voc` |
+| Wave Mini | `battery`, `temp`, `humidity`, `voc`, `mold` |
 | Wave Plus | `battery`, `temp`, `humidity`, `pressure`, `co2`, `voc`, `radonShortTermAvg` |
 | View Plus | as Wave Plus, plus `pm1` and `pm25` |
 
@@ -53,6 +53,7 @@ thing property `sensors`. For example:
 | `radonLongTermAvg` | Number:RadiationSpecificActivity | Bq/m³ (only if the API lists it) |
 | `pm1` | Number:Density | µg/m³ |
 | `pm25` | Number:Density | µg/m³ |
+| `mold` | Number | mold risk 0–10: below 3 low, 3–5 medium, above 5 high |
 | `battery` | Number:Dimensionless | % |
 
 ## Building
@@ -89,6 +90,10 @@ the run as an artifact. To release:
 A test build without a release: Actions → Build → "Run workflow", optionally with a date.
 
 ## Changelog
+
+### Unreleased
+- New channel `mold` (Wave Mini): the mold risk index the Airthings API reports. Existing Wave Mini things get the
+  channel automatically after updating.
 
 ### 20261227 (bundle versions 5.3.0.20261227 and 5.2.5.20261227)
 - Channels follow the sensors each device has: no more empty CO2, pressure, radon or PM channels on a Wave Mini,
