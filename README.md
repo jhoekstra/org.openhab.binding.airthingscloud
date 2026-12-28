@@ -3,10 +3,14 @@
 This branch holds the openHAB **5.2** (Jetty 9) version of the binding. Documentation, channels, version scheme and
 changelog are in the README on the [`main` branch](https://github.com/jhoekstra/org.openhab.binding.airthingscloud).
 
+The 5.2 line is **frozen** at release `v20261227` and gets no further updates. After upgrading openHAB, use the
+5.3 jar from `main`.
+
 ## Download
 
-Get `org.openhab.binding.airthingscloud-5.2.jar` from the
-[latest release](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/latest/download/org.openhab.binding.airthingscloud-5.2.jar),
+Get `org.openhab.binding.airthingscloud-5.2.jar` from
+[release v20261227](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/download/v20261227/org.openhab.binding.airthingscloud-5.2.jar)
+(SHA-256 `8d372e7cf0abe6862651c326fb657947bd0d192d8b30e2d62501003f76f09b3d`),
 or install it through the Community Marketplace.
 
 The jars in this branch are historical:
