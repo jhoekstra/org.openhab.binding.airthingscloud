@@ -1,0 +1,100 @@
+# Builds the binding on every push and pull request to main.
+# Pushing a tag vYYYYMMDD also creates a DRAFT release with the jars and their SHA-256 checksums;
+# nothing is published until you review the draft and click "Publish release".
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Date for the bundle version (YYYYMMDD). Test build only: no release is created.'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: pom.xml
+
+      - name: Determine release date
+        id: version
+        env:
+          INPUT_RELEASE: ${{ inputs.release }}
+        run: |
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            release=${GITHUB_REF_NAME#v}
+            if [[ ! $release =~ ^[0-9]{8}$ ]]; then
+              echo "::error::Tag must look like v20261228, got $GITHUB_REF_NAME"
+              exit 1
+            fi
+          elif [ -n "$INPUT_RELEASE" ]; then
+            release=$INPUT_RELEASE
+          else
+            release=$(date -u +%Y%m%d)
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        env:
+          ADDONS_DIR: ${{ runner.temp }}/openhab-addons
+        run: ./build.sh "${{ steps.version.outputs.release }}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: airthingscloud-${{ steps.version.outputs.release }}
+          path: |
+            target/*.jar
+            target/SHA256SUMS
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: airthingscloud-${{ needs.build.outputs.release }}
+          path: dist
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ needs.build.outputs.release }}
+        run: |
+          cd dist
+          jar=$(ls *.jar | grep -v -- -sources.jar)
+          {
+            echo "Jar for openHAB 5.3 and later 5.x: \`$jar\`"
+            echo
+            echo "### What's new"
+            echo "- (edit before publishing)"
+            echo
+            echo "### Checksums (SHA-256)"
+            echo '```'
+            cat SHA256SUMS
+            echo '```'
+            echo
+            echo "Built by GitHub Actions from commit $GITHUB_SHA."
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "$RELEASE (openHAB 5.3)" --notes-file notes.md *.jar SHA256SUMS

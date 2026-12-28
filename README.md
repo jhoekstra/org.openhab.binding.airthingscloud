@@ -14,7 +14,7 @@ Pick the one matching your openHAB version:
 | openHAB | Release | Source |
 |---------|---------|--------|
 | 5.3 and later (Jetty 12) | [`org.openhab.binding.airthingscloud-5.3.jar`](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/latest/download/org.openhab.binding.airthingscloud-5.3.jar) | `main` branch |
-| 5.2.x (Jetty 9) | [`org.openhab.binding.airthingscloud-5.2.jar`](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/latest/download/org.openhab.binding.airthingscloud-5.2.jar) | `5.2.x` branch |
+| 5.2.x (Jetty 9), no longer updated | [`org.openhab.binding.airthingscloud-5.2.jar`](https://github.com/jhoekstra/org.openhab.binding.airthingscloud/releases/download/v20261227/org.openhab.binding.airthingscloud-5.2.jar) (20261227, final) | `5.2.x` branch |
 | 4.1 | original version | `5.2.x` branch history (`4.1.0-SNAPSHOT` jars) |
 
 Install by copying the jar into the openHAB `addons` folder, or through the Community Marketplace.
@@ -22,9 +22,9 @@ The Marketplace does not update add-ons by itself: to get a new release, uninsta
 
 ### Versions
 
-Releases are named after their release date, with Git tag `vYYYYMMDD` (e.g. `v20261227`). Each release has one jar
-per supported openHAB line, named `org.openhab.binding.airthingscloud-<line>.jar`, so the links above always get the
-newest release. The bundle version is `<openHAB version built against>.YYYYMMDD`, e.g. `5.3.0.20261227` and
+Releases are named after their release date, with Git tag `vYYYYMMDD` (e.g. `v20261227`). The jar has a fixed name,
+`org.openhab.binding.airthingscloud-5.3.jar`, so the 5.3 link above always gets the newest release. The 5.2 line is
+frozen at `v20261227`: it gets no further updates, so after upgrading openHAB switch to the 5.3 jar. The bundle version is `<openHAB version built against>.YYYYMMDD`, e.g. `5.3.0.20261227` and
 `5.2.5.20261227`. SHA-256 checksums are in the release notes. Releases before `v20261227` (`v5.2.5`, `v5.3.0`)
 used the old version scheme.
 
@@ -57,22 +57,34 @@ thing property `sensors`. For example:
 
 ## Building
 
-`pom.xml` uses the openHAB add-ons reactor as its parent, so it builds from within an
-[openhab-addons](https://github.com/openhab/openhab-addons) checkout. Development happens in
-https://github.com/jhoekstra/openhab-addons:
-
-| Branch | Based on | Produces |
-|---|---|---|
-| `airthingscloud-5.3` | tag `5.3.0` | `org.openhab.binding.airthingscloud-5.3.jar` (this repository's `main`) |
-| `airthingscloud-5.2` | tag `5.2.5` | `org.openhab.binding.airthingscloud-5.2.jar` (this repository's `5.2.x`) |
+`pom.xml` uses the openHAB add-ons reactor as its parent, so it only builds inside an
+[openhab-addons](https://github.com/openhab/openhab-addons) checkout. `build.sh` takes care of that: it clones
+openhab-addons at the openHAB version in `pom.xml` (`5.3.0`) next to this repository, copies the bundle in, runs the
+Maven build with all openHAB checks, and leaves the jars and a `SHA256SUMS` file in `target/`.
 
 ```
-./mvnw -B spotless:apply clean install -pl :org.openhab.binding.airthingscloud
+./build.sh             # bundle version 5.3.0.<today>
+./build.sh 20261228    # bundle version 5.3.0.20261228
 ```
 
-For a release, set the `airthingscloud.release` property in `pom.xml` to the release date on both branches, build
-both, and attach both jars (and their sources jars) to one release. The Maven `<version>` must stay equal to the
-parent's, or the openHAB code checks fail.
+Requires Java 21. Formatting is checked, not fixed: if the build fails on spotless, fix the code here and rebuild.
+Development happens on `main` in this repository. The `airthingscloud-5.3` branch in
+https://github.com/jhoekstra/openhab-addons is no longer updated and is kept for a later contribution to openHAB.
+
+## Releasing
+
+GitHub Actions (`.github/workflows/build.yml`) builds every push and pull request to `main`; the jars are attached to
+the run as an artifact. To release:
+
+1. Add a changelog entry below and push it to `main`.
+2. Tag the commit with the release date and push the tag:
+   `git tag v20261228 && git push origin v20261228`
+3. The workflow builds Bundle-Version `5.3.0.20261228` and creates a **draft** release with the jar, the sources
+   jar, `SHA256SUMS` and the checksums in the notes.
+4. Fill in "What's new" in the draft and click "Publish release". Only then does the Marketplace link switch.
+5. Add the changelog entry to the 5.3 Marketplace post.
+
+A test build without a release: Actions → Build → "Run workflow", optionally with a date.
 
 ## Changelog
 
