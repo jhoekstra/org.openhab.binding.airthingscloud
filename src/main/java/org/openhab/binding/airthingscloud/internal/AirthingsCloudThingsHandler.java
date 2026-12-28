@@ -31,6 +31,7 @@ import javax.measure.Unit;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.eclipse.jdt.annotation.Nullable;
+import org.openhab.core.library.types.DecimalType;
 import org.openhab.core.library.types.QuantityType;
 import org.openhab.core.thing.Bridge;
 import org.openhab.core.thing.Channel;
@@ -65,8 +66,8 @@ public class AirthingsCloudThingsHandler extends BaseThingHandler {
 
     /** All channel IDs of the thing type, in the order of thing-types.xml. */
     private static final List<String> ALL_CHANNEL_IDS = List.of(CHANNEL_ID_BATTERY, CHANNEL_ID_CO2, CHANNEL_ID_HUMIDITY,
-            CHANNEL_ID_PM1, CHANNEL_ID_PM25, CHANNEL_ID_PRESSURE, CHANNEL_ID_RADON_ST_AVG, CHANNEL_ID_RADON_LT_AVG,
-            CHANNEL_ID_TEMPERATURE, CHANNEL_ID_TVOC);
+            CHANNEL_ID_MOLD, CHANNEL_ID_PM1, CHANNEL_ID_PM25, CHANNEL_ID_PRESSURE, CHANNEL_ID_RADON_ST_AVG,
+            CHANNEL_ID_RADON_LT_AVG, CHANNEL_ID_TEMPERATURE, CHANNEL_ID_TVOC);
 
     public AirthingsCloudThingsHandler(Thing thing) {
         super(thing);
@@ -218,11 +219,16 @@ public class AirthingsCloudThingsHandler extends BaseThingHandler {
             case CHANNEL_ID_RADON_LT_AVG -> toState(data.radonLongTermAvg, BECQUEREL_PER_CUBIC_METRE);
             case CHANNEL_ID_PM1 -> toState(data.pm1, MICROGRAM_PER_CUBICMETRE);
             case CHANNEL_ID_PM25 -> toState(data.pm25, MICROGRAM_PER_CUBICMETRE);
+            case CHANNEL_ID_MOLD -> toState(data.mold);
             default -> UnDefType.NULL;
         };
     }
 
     private static State toState(@Nullable Double value, Unit<?> unit) {
         return value != null ? new QuantityType<>(value, unit) : UnDefType.NULL;
+    }
+
+    private static State toState(@Nullable Double value) {
+        return value != null ? new DecimalType(value) : UnDefType.NULL;
     }
 }

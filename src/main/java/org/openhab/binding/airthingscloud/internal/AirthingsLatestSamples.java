@@ -26,6 +26,7 @@ public class AirthingsLatestSamples {
     public @Nullable Double battery;
     public @Nullable Double co2;
     public @Nullable Double humidity;
+    public @Nullable Double mold;
     public @Nullable Double pm1;
     public @Nullable Double pm25;
     public @Nullable Double pressure;
