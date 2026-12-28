@@ -80,7 +80,9 @@ the run as an artifact. To release:
 2. Tag the commit with the release date and push the tag:
    `git tag v20261228 && git push origin v20261228`
 3. The workflow builds Bundle-Version `5.3.0.20261228` and creates a **draft** release with the jar, the sources
-   jar, `SHA256SUMS` and the checksums in the notes.
+   jar, `SHA256SUMS` and the checksums in the notes. The jars get a signed build provenance attestation; anyone can
+   check a downloaded jar with
+   `gh attestation verify org.openhab.binding.airthingscloud-5.3.jar --repo jhoekstra/org.openhab.binding.airthingscloud`.
 4. Fill in "What's new" in the draft and click "Publish release". Only then does the Marketplace link switch.
 5. Add the changelog entry to the 5.3 Marketplace post.
 
